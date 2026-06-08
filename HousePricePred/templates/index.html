@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroPredict - Premium House Price Estimator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background blur decoration shapes -->
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-house-chimney-window logo-icon"></i>
+                <span class="logo-text">AeroPredict</span>
+            </div>
+            <p class="tagline">Estimate residential property values instantly using advanced machine learning.</p>
+        </header>
+
+        <!-- Main Estimator Card -->
+        <main class="estimator-card">
+            <div class="card-glow"></div>
+            
+            <form method="POST" action="/" class="prediction-form" id="predictForm">
+                <h2 class="form-title">Enter Property Details</h2>
+                
+                <div class="inputs-grid">
+                    <!-- Area Input -->
+                    <div class="input-group">
+                        <label for="area">
+                            <i class="fa-solid fa-maximize input-icon"></i> Total Living Area
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="area" 
+                                name="area" 
+                                placeholder="e.g. 1500" 
+                                min="10" 
+                                max="100000" 
+                                value="{{ area if area else '' }}" 
+                                required
+                            >
+                            <span class="input-suffix">sq ft</span>
+                        </div>
+                        <span class="input-hint">Enter the indoor living space size</span>
+                    </div>
+
+                    <!-- Rooms/Bedrooms Input -->
+                    <div class="input-group">
+                        <label for="rooms">
+                            <i class="fa-solid fa-bed input-icon"></i> Bedrooms
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="rooms" 
+                                name="rooms" 
+                                placeholder="e.g. 3" 
+                                min="1" 
+                                max="20" 
+                                value="{{ rooms if rooms else '' }}" 
+                                required
+                            >
+                        </div>
+                        <span class="input-hint">Total number of bedrooms</span>
+                    </div>
+
+                    <!-- Bathrooms Input -->
+                    <div class="input-group">
+                        <label for="bathrooms">
+                            <i class="fa-solid fa-bath input-icon"></i> Bathrooms
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="bathrooms" 
+                                name="bathrooms" 
+                                placeholder="e.g. 2" 
+                                min="1" 
+                                max="15" 
+                                value="{{ bathrooms if bathrooms else '' }}" 
+                                required
+                            >
+                        </div>
+                        <span class="input-hint">Total number of full/half bathrooms</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="predictBtn">
+                    <span class="btn-text">Estimate Price</span>
+                    <i class="fa-solid fa-wand-magic-sparkles btn-icon"></i>
+                </button>
+            </form>
+
+            <!-- Results Section -->
+            {% if prediction is not none %}
+            <div class="results-section">
+                <div class="results-divider"></div>
+                <div class="results-card">
+                    <span class="results-label">Estimated Property Value</span>
+                    <h3 class="predicted-price" id="priceDisplay">{{ prediction }}</h3>
+                    <p class="results-meta">Based on standard neighborhood pricing models in the database.</p>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 AeroPredict Inc. All rights reserved. Powered by LinearRegression Core.</p>
+        </footer>
+    </div>
+
+    <!-- Script for interactive loading animations -->
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('predictBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span><span class="btn-text">Calculating Value...</span>';
+        });
+    </script>
+</body>
+</html>

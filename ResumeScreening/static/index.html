@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Resume Screener & Parser</title>
+    <meta name="description" content="Screen, classify, and match resumes against job descriptions using advanced machine learning.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="glow-bg-container">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <h2>TalentPulse <span>AI</span></h2>
+            </div>
+            
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="single-screen">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>Single Screener</span>
+                </button>
+                <button class="nav-btn" data-tab="batch-screen">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>Batch Screening</span>
+                </button>
+                <button class="nav-btn" data-tab="jd-match">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>JD Matcher</span>
+                </button>
+                <button class="nav-btn" data-tab="model-diagnostics">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Model Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="model-badge">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <div>
+                        <p class="badge-title">Model Status</p>
+                        <p class="badge-value">LinearSVC Active</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <header class="top-bar">
+                <div class="header-titles">
+                    <h1 id="page-title">Single Resume Screening</h1>
+                    <p id="page-subtitle" class="subtitle">Upload a resume to extract key details, contacts, skills and classify the profession.</p>
+                </div>
+                <div class="user-profile">
+                    <div class="theme-indicator">
+                        <i class="fa-solid fa-moon"></i>
+                        <span>Glassmorphic Dark</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: Single Screener -->
+            <section id="single-screen-tab" class="tab-content active">
+                <div class="main-grid">
+                    <div class="left-panel flex-column gap-20">
+                        <!-- Upload Box -->
+                        <div class="card upload-card">
+                            <h3 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Resume</h3>
+                            <div class="dropzone" id="single-dropzone">
+                                <input type="file" id="single-file-input" accept=".pdf,.docx,.txt" class="hidden-input">
+                                <i class="fa-regular fa-file-pdf dropzone-icon"></i>
+                                <p class="dropzone-text">Drag & drop resume here or <span class="highlight">browse</span></p>
+                                <p class="dropzone-sub">Supports PDF, DOCX, TXT (Max 5MB)</p>
+                            </div>
+                            <div class="divider"><span>OR PASTE TEXT</span></div>
+                            <textarea id="single-text-input" placeholder="Paste raw resume text here..."></textarea>
+                            <button class="btn btn-primary btn-full" id="btn-analyze-single">
+                                <i class="fa-solid fa-magnifying-glass"></i> Analyze Resume
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="right-panel">
+                        <!-- Result Placeholder -->
+                        <div class="empty-state" id="single-empty-state">
+                            <img src="https://img.icons8.com/color/96/resume.png" alt="Resume Icon" class="empty-icon">
+                            <h3>Awaiting Analysis</h3>
+                            <p>Upload a resume or paste text to generate candidate profile, check classification and extract contacts.</p>
+                        </div>
+
+                        <!-- Results Dashboard -->
+                        <div class="results-dashboard hidden" id="single-results">
+                            <!-- Classification Summary Card -->
+                            <div class="card result-hero-card">
+                                <div class="hero-header">
+                                    <div>
+                                        <span class="pill pill-accent">Predicted Profession</span>
+                                        <h2 id="result-category" class="profession-title">Software Developer</h2>
+                                    </div>
+                                    <div class="score-circle">
+                                        <svg class="progress-ring" width="80" height="80">
+                                            <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                            <circle class="progress-ring__circle" id="confidence-ring" stroke="var(--primary-accent)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                        </svg>
+                                        <div class="score-value" id="result-confidence">94%</div>
+                                    </div>
+                                </div>
+                                <div class="filename-tag">
+                                    <i class="fa-solid fa-file-invoice"></i> <span id="result-filename">resume.pdf</span>
+                                </div>
+                            </div>
+
+                            <!-- Info Grid -->
+                            <div class="inner-grid">
+                                <!-- Contact info -->
+                                <div class="card flex-column gap-15">
+                                    <h3 class="card-title"><i class="fa-regular fa-address-card"></i> Contact Information</h3>
+                                    <ul class="contact-list">
+                                        <li>
+                                            <i class="fa-regular fa-envelope icon-container"></i>
+                                            <div class="contact-details">
+                                                <span class="label">Email</span>
+                                                <span class="value" id="contact-email">john.doe@example.com</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <i class="fa-solid fa-phone icon-container"></i>
+                                            <div class="contact-details">
+                                                <span class="label">Phone</span>
+                                                <span class="value" id="contact-phone">+1 234 567 8900</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <i class="fa-brands fa-linkedin icon-container"></i>
+                                            <div class="contact-details">
+                                                <span class="label">LinkedIn</span>
+                                                <a href="#" target="_blank" class="value link" id="contact-linkedin">linkedin.com/in/johndoe</a>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <i class="fa-brands fa-github icon-container"></i>
+                                            <div class="contact-details">
+                                                <span class="label">GitHub</span>
+                                                <a href="#" target="_blank" class="value link" id="contact-github">github.com/johndoe</a>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Skills extracted -->
+                                <div class="card flex-column gap-15">
+                                    <h3 class="card-title"><i class="fa-solid fa-tags"></i> Extracted Skills</h3>
+                                    <div class="skills-container" id="extracted-skills-tags">
+                                        <!-- Tags will go here dynamically -->
+                                    </div>
+                                    <p id="no-skills-msg" class="subtext hidden">No matching skills found in the skill pool.</p>
+                                </div>
+                            </div>
+
+                            <!-- Explanations & Model Confidence Distribution -->
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> Predictor Explanation</h3>
+                                <p class="card-desc">The words below in the resume had the most significant impact on the predicted job class.</p>
+                                <div class="explanation-chart-container">
+                                    <div class="explanation-words" id="weight-bars-container">
+                                        <!-- Dynamic rows of words and weight percentages -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Full probability distribution -->
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-chart-bar"></i> Category Match Distribution</h3>
+                                <p class="card-desc">Model confidence score distribution across other related job categories.</p>
+                                <div class="chart-wrapper">
+                                    <canvas id="confidenceDistributionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Batch Screening -->
+            <section id="batch-screen-tab" class="tab-content">
+                <div class="flex-column gap-20">
+                    <!-- Top Summary Statistics Cards (Hidden until uploads) -->
+                    <div id="batch-dashboard-stats" class="hidden">
+                        <div class="stats-grid">
+                            <div class="stat-card card">
+                                <div class="stat-icon-wrapper blue-grad">
+                                    <i class="fa-solid fa-file-lines"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <p class="stat-label">Total Resumes</p>
+                                    <h2 class="stat-value" id="batch-stat-total">0</h2>
+                                </div>
+                            </div>
+                            <div class="stat-card card">
+                                <div class="stat-icon-wrapper green-grad">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <p class="stat-label">High Match (>=75%)</p>
+                                    <h2 class="stat-value" id="batch-stat-high">0</h2>
+                                </div>
+                            </div>
+                            <div class="stat-card card">
+                                <div class="stat-icon-wrapper purple-grad">
+                                    <i class="fa-solid fa-briefcase"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <p class="stat-label">Top Category</p>
+                                    <h2 class="stat-value" id="batch-stat-top-cat">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-grid-1-2">
+                        <!-- Batch Upload Form -->
+                        <div class="card upload-card height-fit">
+                            <h3 class="card-title"><i class="fa-solid fa-users"></i> Batch Upload Resumes</h3>
+                            <p class="card-desc">Select multiple resumes to scan and screen in a single operation.</p>
+                            <div class="dropzone" id="batch-dropzone">
+                                <input type="file" id="batch-file-input" accept=".pdf,.docx,.txt" multiple class="hidden-input">
+                                <i class="fa-regular fa-folder-open dropzone-icon text-accent"></i>
+                                <p class="dropzone-text">Drag & drop multiple files here or <span class="highlight">browse</span></p>
+                                <p class="dropzone-sub">Supports PDF, DOCX, TXT (Max 20 files at once)</p>
+                            </div>
+                            <div class="file-list-preview" id="batch-file-list"></div>
+                            <button class="btn btn-primary btn-full margin-top-20" id="btn-analyze-batch" disabled>
+                                <i class="fa-solid fa-users-viewfinder"></i> Screen Candidates
+                            </button>
+                        </div>
+
+                        <!-- Batch Results Table & Charts -->
+                        <div class="flex-column gap-20">
+                            <!-- Chart Area -->
+                            <div class="card hidden" id="batch-chart-card">
+                                <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Candidate Category Distribution</h3>
+                                <div class="chart-wrapper pie-chart-wrapper">
+                                    <canvas id="batchCategoryChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Table Area -->
+                            <div class="card table-card">
+                                <div class="table-header">
+                                    <div>
+                                        <h3 class="card-title">Screened Candidates</h3>
+                                        <p class="card-desc" id="table-subtitle">Upload resumes on the left to start screening.</p>
+                                    </div>
+                                    <div class="table-actions hidden" id="batch-actions">
+                                        <select id="filter-category" class="select-input">
+                                            <option value="all">All Categories</option>
+                                        </select>
+                                        <button class="btn btn-secondary" id="btn-export-csv">
+                                            <i class="fa-solid fa-download"></i> Export CSV
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="data-table" id="candidates-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Filename</th>
+                                                <th>Predicted Profession</th>
+                                                <th>Confidence</th>
+                                                <th>Contact details</th>
+                                                <th>Skills Extracted</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="candidates-table-body">
+                                            <tr>
+                                                <td colspan="6" class="text-center py-40 text-muted">
+                                                    <i class="fa-regular fa-folder-open fa-2x block margin-bottom-10"></i>
+                                                    No resumes screened yet. Please upload files.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: JD Matcher -->
+            <section id="jd-match-tab" class="tab-content">
+                <div class="main-grid">
+                    <!-- Inputs Panel -->
+                    <div class="card flex-column gap-20 height-fit">
+                        <h3 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Match Settings</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="jd-text-input">1. Job Description (JD)</label>
+                            <textarea id="jd-text-input" placeholder="Paste the job description or role requirements here..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">2. Upload Candidate Resumes</label>
+                            <div class="dropzone dropzone-small" id="jd-dropzone">
+                                <input type="file" id="jd-file-input" accept=".pdf,.docx,.txt" multiple class="hidden-input">
+                                <i class="fa-solid fa-file-import dropzone-icon-small text-accent"></i>
+                                <p class="dropzone-text-small">Drag resumes here or <span class="highlight">browse</span></p>
+                            </div>
+                            <div class="file-list-preview small" id="jd-file-list"></div>
+                        </div>
+
+                        <button class="btn btn-primary btn-full" id="btn-match-jd" disabled>
+                            <i class="fa-solid fa-rotate-right"></i> Compute Fit Rankings
+                        </button>
+                    </div>
+
+                    <!-- Rankings Output Panel -->
+                    <div class="flex-column gap-20">
+                        <div class="card">
+                            <h3 class="card-title"><i class="fa-solid fa-list-ol"></i> Match & Fit Rankings</h3>
+                            <p class="card-desc">Candidates ranked by semantic similarity (TF-IDF cosine similarity) with the job description.</p>
+                            
+                            <div class="empty-state" id="jd-empty-state">
+                                <i class="fa-solid fa-ranking-star fa-3x text-muted margin-bottom-10"></i>
+                                <h3>No Rankings Computed</h3>
+                                <p>Provide a job description and upload resumes to calculate candidate fitness rankings.</p>
+                            </div>
+
+                            <div class="rankings-list hidden" id="jd-rankings-container">
+                                <!-- Dynamic ranking cards will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: Model Insights -->
+            <section id="model-diagnostics-tab" class="tab-content">
+                <div class="flex-column gap-20">
+                    <div class="card hero-gradient-card">
+                        <div class="hero-text-content">
+                            <h2>LinearSVC Classifier Core Insights</h2>
+                            <p>Explore the diagnostic profile of the machine learning model. Below are the top 20 term coefficients learned for each of the 24 classes during model training, indicating which keywords the model values most for categorization.</p>
+                        </div>
+                        <div class="hero-icon">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                    </div>
+
+                    <div class="diagnostics-control card">
+                        <div class="form-group margin-0 flex-grow">
+                            <label class="form-label" for="diag-category-select">Select Profession Category to View Weights</label>
+                            <select id="diag-category-select" class="select-input font-large">
+                                <!-- Will be filled dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="main-grid">
+                        <!-- Left Panel: Top words weight bar -->
+                        <div class="card flex-column gap-15">
+                            <h3 class="card-title" id="diag-chart-title">Accountant - Top Contributing Words</h3>
+                            <p class="card-desc">TF-IDF term coefficients representing positive linear importance in classification.</p>
+                            <div class="chart-wrapper tall">
+                                <canvas id="diagnosticWeightsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Keyword explainers list -->
+                        <div class="card flex-column gap-15">
+                            <h3 class="card-title">Category Core Associations</h3>
+                            <p class="card-desc">Understanding what terms the classifier relies on for this profession.</p>
+                            <div class="categories-list-scrollable" id="diag-words-list">
+                                <!-- List with list of words and exact weight values -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

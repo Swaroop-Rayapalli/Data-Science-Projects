@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelShield - AI Fraud Detection Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script href="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- We link our stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>SentinelShield</h1>
+                    <span>AI FRAUD DETECTION</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="simulator">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Simulator</span>
+                </button>
+                <button class="menu-item" data-tab="batch">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Batch Dashboard</span>
+                </button>
+                <button class="menu-item" data-tab="insights">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Model Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator online"></div>
+                <div class="status-info">
+                    <p>Model Engine</p>
+                    <span id="model-status-text">Isolation Forest (Active)</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h2 id="page-title">Transaction Simulator</h2>
+                    <p id="page-subtitle">Test and evaluate individual transactions using machine learning.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-download-sample-csv">
+                        <i class="fa-solid fa-download"></i> Download Sample CSV
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Tabs -->
+            <div class="tab-content active" id="tab-simulator">
+                <div class="simulator-layout">
+                    <!-- Input Section -->
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Transaction Details</h3>
+                            <p class="card-desc">Configure features to simulate credit card transaction activity.</p>
+                        </div>
+                        
+                        <!-- Presets Selector -->
+                        <div class="presets-section">
+                            <label class="form-label">Quick Presets:</label>
+                            <div class="preset-buttons">
+                                <button class="btn btn-preset active" data-preset="normal">
+                                    <i class="fa-solid fa-circle-check safe-icon"></i> Normal
+                                </button>
+                                <button class="btn btn-preset" data-preset="suspicious">
+                                    <i class="fa-solid fa-triangle-exclamation warning-icon"></i> Suspicious
+                                </button>
+                                <button class="btn btn-preset" data-preset="fraud">
+                                    <i class="fa-solid fa-circle-exclamation danger-icon"></i> High-Risk Fraud
+                                </button>
+                                <button class="btn btn-preset" data-preset="highval">
+                                    <i class="fa-solid fa-gem"></i> High Value Standard
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="simulator-form" class="form-grid">
+                            <!-- Primary Input Fields -->
+                            <div class="form-group col-span-2">
+                                <label for="input-amount" class="form-label">Transaction Amount ($)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" id="input-amount" step="0.01" min="0.01" value="85.50" required placeholder="0.00">
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-time" class="form-label">Time Elapsed (seconds)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-regular fa-clock"></i></span>
+                                    <input type="number" id="input-time" min="0" value="3600" required placeholder="Seconds since baseline">
+                                </div>
+                            </div>
+
+                            <!-- Advanced PCA Features Collapsible -->
+                            <div class="advanced-collapsible col-span-4">
+                                <button type="button" class="collapsible-trigger" id="toggle-advanced-features">
+                                    <span>Advanced Latent Space Features (V1 - V28)</span>
+                                    <i class="fa-solid fa-chevron-down trigger-icon"></i>
+                                </button>
+                                
+                                <div class="collapsible-content" id="advanced-features-panel">
+                                    <div class="collapsible-grid">
+                                        <!-- Features V1 to V28 will be dynamically rendered or laid out here -->
+                                        <!-- For space & alignment, we render sliders in a 4-column layout -->
+                                        <div class="pca-sliders-container" id="pca-sliders">
+                                            <!-- Dynamically populated in JavaScript for clean code -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit -->
+                            <div class="form-actions col-span-4">
+                                <button type="submit" class="btn btn-primary btn-block" id="btn-predict-single">
+                                    <i class="fa-solid fa-bolt"></i> Run Detection Engine
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Output Results Section -->
+                    <div class="card result-card" id="simulator-result-panel">
+                        <div class="result-placeholder">
+                            <i class="fa-solid fa-shield-halved placeholder-icon"></i>
+                            <h4>Awaiting Transaction</h4>
+                            <p>Configure parameters and click "Run Detection Engine" to view analysis.</p>
+                        </div>
+                        
+                        <div class="result-display hidden" id="real-result-display">
+                            <div class="card-header centered">
+                                <h3 class="card-title">Analysis Verdict</h3>
+                            </div>
+                            
+                            <!-- Gauge -->
+                            <div class="gauge-container">
+                                <div class="gauge-ring">
+                                    <svg viewBox="0 0 100 100" class="gauge-svg">
+                                        <circle cx="50" cy="50" r="45" class="gauge-bg"></circle>
+                                        <circle cx="50" cy="50" r="45" class="gauge-fill" id="result-gauge-fill"></circle>
+                                    </svg>
+                                    <div class="gauge-labels">
+                                        <span class="gauge-value" id="result-suspicion-value">0%</span>
+                                        <span class="gauge-text">SUSPICION INDEX</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="verdict-banner" id="verdict-banner">
+                                <i class="fa-solid fa-circle-check" id="verdict-icon"></i>
+                                <span id="verdict-text">Safe Transaction</span>
+                            </div>
+
+                            <div class="metrics-grid">
+                                <div class="metric-box">
+                                    <span class="metric-label">Anomaly Score</span>
+                                    <span class="metric-val" id="result-raw-score">0.1242</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Engine Evaluation</span>
+                                    <span class="metric-val" id="result-engine-eval">Normal</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Amount</span>
+                                    <span class="metric-val" id="result-amount">$85.50</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Time Epoch</span>
+                                    <span class="metric-val" id="result-time">3,600s</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Upload Tab -->
+            <div class="tab-content" id="tab-batch">
+                <div class="batch-layout">
+                    <!-- Upload Box & Summary Row -->
+                    <div class="batch-top-section">
+                        <div class="card upload-card">
+                            <div class="drop-zone" id="csv-drop-zone">
+                                <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                                <h3>Drag & Drop CSV File</h3>
+                                <p>or click to browse from files</p>
+                                <span class="upload-hint">Expects CSV headers mapping to Time, Amount, V1-V28</span>
+                                <button type="button" class="btn btn-secondary" id="btn-load-demo" style="margin-top: 14px; font-size: 12px; padding: 6px 14px; z-index: 10;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Dataset
+                                </button>
+                                <input type="file" id="csv-file-input" accept=".csv" class="hidden">
+                            </div>
+                        </div>
+
+                        <!-- Stats Cards Grid -->
+                        <div class="stats-grid">
+                            <div class="card stat-card">
+                                <div class="stat-icon normal-bg">
+                                    <i class="fa-solid fa-folder-open text-primary"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Transactions</span>
+                                    <h2 class="stat-value" id="stat-total-count">-</h2>
+                                </div>
+                            </div>
+                            
+                            <div class="card stat-card">
+                                <div class="stat-icon fraud-bg">
+                                    <i class="fa-solid fa-circle-exclamation text-danger"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Flagged Fraud</span>
+                                    <h2 class="stat-value text-danger" id="stat-fraud-count">-</h2>
+                                </div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-icon rate-bg">
+                                    <i class="fa-solid fa-percent text-warning"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Anomaly Rate</span>
+                                    <h2 class="stat-value text-warning" id="stat-anomaly-rate">-</h2>
+                                </div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-icon amount-bg">
+                                    <i class="fa-solid fa-dollar-sign text-emerald"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Avg. Fraud Amt.</span>
+                                    <h2 class="stat-value text-emerald" id="stat-avg-fraud-amt">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading overlay -->
+                    <div class="batch-loading hidden" id="batch-loader">
+                        <div class="loader-spinner"></div>
+                        <p>Processing transactions through AI Detection Engine...</p>
+                    </div>
+
+                    <!-- Dashboard Data Visualizations -->
+                    <div class="batch-results-dashboard hidden" id="batch-dashboard-view">
+                        <div class="charts-row">
+                            <div class="card chart-card flex-1">
+                                <div class="card-header">
+                                    <h4 class="card-title">Verdict Distribution</h4>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-verdicts"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="card chart-card flex-2">
+                                <div class="card-header">
+                                    <h4 class="card-title">Amount vs Anomaly Score</h4>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-scatter"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data List Table -->
+                        <div class="card table-card">
+                            <div class="table-header">
+                                <h4 class="card-title">Flagged Anomalies & Sample Logs</h4>
+                                <div class="table-controls">
+                                    <div class="search-box">
+                                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                        <input type="text" id="table-search" placeholder="Search rows...">
+                                    </div>
+                                    <div class="filter-buttons">
+                                        <button class="btn btn-filter active" data-filter="all">All</button>
+                                        <button class="btn btn-filter text-danger" data-filter="flagged">Flagged Only</button>
+                                        <button class="btn btn-filter text-emerald" data-filter="normal">Safe Only</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Row #</th>
+                                            <th>Metadata ID</th>
+                                            <th>Time Elapsed</th>
+                                            <th>Amount</th>
+                                            <th>Suspicion Index</th>
+                                            <th>Verdict</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-body">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="table-pagination">
+                                <span class="pagination-info" id="pagination-text">Showing 0 of 0 logs</span>
+                                <div class="pagination-buttons">
+                                    <button class="btn btn-icon" id="prev-page"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <button class="btn btn-icon" id="next-page"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Insights Tab -->
+            <div class="tab-content" id="tab-insights">
+                <div class="insights-layout">
+                    <div class="card info-hero-card">
+                        <div class="insights-hero-content">
+                            <i class="fa-solid fa-brain hero-brain-icon"></i>
+                            <div>
+                                <h3>Isolation Forest Engine</h3>
+                                <p>Understanding how the AI detects credit card anomalies without labeled training target fields.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insights-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">How It Works</h4>
+                            </div>
+                            <div class="insights-text">
+                                <p>Unlike traditional classification models that learn what a "fraud" looks like by matching labels, <strong>Isolation Forest</strong> operates on the principle that anomalies are few and different.</p>
+                                <p>The algorithm recursively isolates observations by randomly selecting a feature and partitioning it. Since anomalies have distinct values, they are partitioned closer to the root of the decision trees, requiring fewer splits to isolate than normal observations.</p>
+                                <div class="insights-diagram">
+                                    <div class="diagram-branch normal-path">
+                                        <span class="path-title"><i class="fa-solid fa-network-wired"></i> Normal Points</span>
+                                        <p>Require deep partitioning path to isolate (high density clustering).</p>
+                                    </div>
+                                    <div class="diagram-branch anomaly-path">
+                                        <span class="path-title"><i class="fa-solid fa-bolt"></i> Anomalous Points</span>
+                                        <p>Isolate quickly at shallow depths (low density space).</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Feature Representation</h4>
+                            </div>
+                            <div class="insights-text">
+                                <p>The model processes 30 variables for classification:</p>
+                                <ul>
+                                    <li><strong>Time</strong>: Seconds elapsed since the first transaction in the dataset.</li>
+                                    <li><strong>Amount</strong>: The dollar amount of the transaction. Useful for identifying scaling spikes.</li>
+                                    <li><strong>V1 - V28</strong>: 28 latent features extracted via PCA (Principal Component Analysis). These represent structural dimensions like velocity, user profile deviation, merchant location proximity, and transaction velocity components.</li>
+                                </ul>
+                                <div class="warning-alert">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>Note: Missing PCA features (V1-V28) are imputed with 0.0, representing the average scaled variance baseline.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert System -->
+    <div class="notification-container" id="notification-area"></div>
+
+    <!-- Script loading Chart.js first, then local app.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

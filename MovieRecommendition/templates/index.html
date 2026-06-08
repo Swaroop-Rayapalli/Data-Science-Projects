@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineSuggest | Premium Movie Recommendation Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Glow Blobs -->
+    <div class="glow-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <!-- Film Reel Gradient Icon -->
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="20" rx="4" stroke="url(#logo-grad)" stroke-width="2.5"/>
+                    <circle cx="12" cy="12" r="4" stroke="url(#logo-grad)" stroke-width="2.5"/>
+                    <circle cx="6" cy="6" r="1.5" fill="url(#logo-grad)"/>
+                    <circle cx="18" cy="6" r="1.5" fill="url(#logo-grad)"/>
+                    <circle cx="6" cy="18" r="1.5" fill="url(#logo-grad)"/>
+                    <circle cx="18" cy="18" r="1.5" fill="url(#logo-grad)"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1"/>
+                            <stop offset="1" stop-color="#a855f7"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>CineSuggest</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="icon-btn" id="btn-settings" title="TMDB API Settings">
+                    <!-- Gear Icon -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="app-main">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <h1 class="hero-title">Discover Your Next <span class="gradient-text">Favorite Movie</span></h1>
+                <p class="hero-subtitle">Powered by an advanced Cosine Similarity recommendation engine. Select a movie you love and discover tailored hidden gems instantly.</p>
+            </section>
+
+            <!-- Search Card -->
+            <section class="search-section">
+                <div class="glass-card search-card">
+                    <div class="search-inputs-row">
+                        <!-- Autocomplete Search Container -->
+                        <div class="autocomplete-container" id="search-container">
+                            <label for="movie-search-input" class="field-label">Which movie do you like?</label>
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                </span>
+                                <input type="text" id="movie-search-input" placeholder="Type a movie title (e.g. Toy Story, Inception, Matrix...)" autocomplete="off" disabled>
+                                <button class="clear-btn" id="btn-clear-search" style="display: none;">&times;</button>
+                            </div>
+                            <!-- Dropdown suggestions -->
+                            <div class="suggestions-list" id="suggestions-list" style="display: none;"></div>
+                        </div>
+
+                        <!-- Recommendations Count Selector -->
+                        <div class="count-selector-container">
+                            <label class="field-label">Show Recommendations</label>
+                            <div class="count-buttons">
+                                <button class="count-btn" data-count="3">3</button>
+                                <button class="count-btn active" data-count="6">6</button>
+                                <button class="count-btn" data-count="10">10</button>
+                                <button class="count-btn" data-count="15">15</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="search-actions-row">
+                        <button class="primary-btn btn-glow" id="btn-get-recommendations">
+                            <span>Get Recommendations</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section (Initially Hidden) -->
+            <section class="results-section" id="results-section" style="display: none;">
+                
+                <!-- Selected Movie Spotlight -->
+                <div class="selected-spotlight-bar" id="selected-spotlight">
+                    <!-- Dynamic details about selected movie will go here -->
+                </div>
+
+                <!-- Recommendations Grid -->
+                <div class="section-header-row">
+                    <h2 class="section-title">Similar Matches We Recommend</h2>
+                    <span class="badge" id="results-count-badge">6 Matches Found</span>
+                </div>
+                
+                <div class="recommendations-grid" id="recommendations-grid">
+                    <!-- Dynamic recommended movie cards will go here -->
+                </div>
+            </section>
+
+            <!-- Loader Indicator -->
+            <div class="loader-container" id="loader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Generating recommendation matches...</p>
+            </div>
+
+            <!-- Dashboard / Statistics Section -->
+            <section class="dashboard-section">
+                <div class="section-header-row">
+                    <h2 class="section-title">System Statistics & Insights</h2>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <!-- Stats Card 1 -->
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon-wrapper purple">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-movies">9,742</span>
+                            <span class="stat-label">Total Indexed Movies</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Card 2 -->
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon-wrapper indigo">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-genres">20</span>
+                            <span class="stat-label">Unique Movie Genres</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Card 3 -->
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon-wrapper pink">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 25"></polygon><line x1="12" y1="22" x2="12" y2="12"></line></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">Cosine Similarity</span>
+                            <span class="stat-label">Matching Algorithm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Genre Distribution Glass Card -->
+                <div class="glass-card genre-chart-card">
+                    <h3 class="card-subtitle">Dataset Genre Distribution</h3>
+                    <p class="card-desc">Visualizing count breakdown of the top genres indexed in the `movies.pkl` training dataset.</p>
+                    <div class="genre-chart-container" id="genre-chart">
+                        <!-- Custom CSS Grid Bars populated dynamically -->
+                        <div class="chart-loading">Loading chart data...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>CineSuggest Engine &bull; Built for Data Science Workspaces</p>
+            <p class="copyright">Loaded from <code>movies.pkl</code> and <code>similarity.pkl</code></p>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="modal-settings">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3>Settings & API Config</h3>
+                <button class="close-modal-btn" id="btn-close-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="tmdb-key-input">The Movie Database (TMDB) API Key</label>
+                    <input type="password" id="tmdb-key-input" placeholder="Paste your v3 TMDB API Key here...">
+                    <small class="form-help">Entering a TMDB API Key enables automatic loading of original cover arts and backdrops directly in the recommendations panel. Your key is stored locally in your browser's <code>localStorage</code> and never sent to our servers.</small>
+                </div>
+                <div class="tmdb-status-bar" id="tmdb-status">
+                    <span class="status-indicator offline"></span> No TMDB API Key Saved (Using Dynamic Cover Fallback)
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="btn-clear-settings">Reset Key</button>
+                <button class="primary-btn" id="btn-save-settings">Save Config</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

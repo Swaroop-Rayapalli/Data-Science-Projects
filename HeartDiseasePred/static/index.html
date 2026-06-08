@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioPulse AI - Heart Disease Risk Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-heart-pulse logo-icon animate-pulse"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>CardioPulse AI</h1>
+                    <span>CLINICAL CARDIO ENGINE</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="simulator">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <span>Patient Simulator</span>
+                </button>
+                <button class="menu-item" data-tab="screener">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <span>Clinical Screener</span>
+                </button>
+                <button class="menu-item" data-tab="insights">
+                    <i class="fa-solid fa-dna"></i>
+                    <span>Clinical Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator online animate-ping-subtle"></div>
+                <div class="status-info">
+                    <p>Model Engine</p>
+                    <span id="model-status-text">Random Forest (Active)</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h2 id="page-title">Patient Simulator</h2>
+                    <p id="page-subtitle">Input patient metrics to simulate cardiovascular risk assessments.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" id="btn-download-templates">
+                            <i class="fa-solid fa-download"></i> Download Templates <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="sample_patients.csv" download><i class="fa-solid fa-file-csv text-primary"></i> CSV Template</a>
+                            <a href="sample_patients.xlsx" download><i class="fa-solid fa-file-excel text-emerald"></i> Excel Template</a>
+                            <a href="sample_patients.json" download><i class="fa-solid fa-file-code text-warning"></i> JSON Template</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Patient Simulator Tab -->
+            <div class="tab-content active" id="tab-simulator">
+                <div class="simulator-layout">
+                    <!-- Inputs Card -->
+                    <div class="card form-card">
+                        <div class="card-header border-bottom">
+                            <div>
+                                <h3 class="card-title">Patient Vitals & Clinical Metrics</h3>
+                                <p class="card-desc">Provide physical measurements, diagnostic results, and cardiac stress data.</p>
+                            </div>
+                        </div>
+
+                        <!-- Presets Selector -->
+                        <div class="presets-section">
+                            <label class="form-label">Clinical Presets:</label>
+                            <div class="preset-buttons">
+                                <button class="btn btn-preset active" data-preset="healthy">
+                                    <i class="fa-solid fa-shield-heart text-emerald"></i> Healthy Profile
+                                </button>
+                                <button class="btn btn-preset" data-preset="borderline">
+                                    <i class="fa-solid fa-heart-crack text-warning"></i> Borderline Profile
+                                </button>
+                                <button class="btn btn-preset" data-preset="highrisk">
+                                    <i class="fa-solid fa-triangle-exclamation text-danger"></i> High-Risk Profile
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="simulator-form" class="form-grid">
+                            <!-- Demographics Section -->
+                            <div class="form-section col-span-4">
+                                <h4 class="section-title"><i class="fa-solid fa-user-circle"></i> Patient Demographics</h4>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-age" class="form-label">Age (years)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-calendar-days"></i></span>
+                                    <input type="number" id="input-age" min="1" max="120" value="35" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-sex" class="form-label">Biological Sex</label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-venus-mars"></i></span>
+                                    <select id="input-sex" required>
+                                        <option value="0">Female</option>
+                                        <option value="1">Male</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Symptoms & Vitals Section -->
+                            <div class="form-section col-span-4" style="margin-top: 15px;">
+                                <h4 class="section-title"><i class="fa-solid fa-stethoscope"></i> Symptoms & Clinical Vitals</h4>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-cp" class="form-label">
+                                    Chest Pain Type 
+                                    <i class="fa-regular fa-circle-question tooltip-trigger" title="Clinical classification of chest discomfort. Asymptomatic chest pain has historically correlated with higher positive diagnoses."></i>
+                                </label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-heart-pulse"></i></span>
+                                    <select id="input-cp" required>
+                                        <option value="1">Typical Angina (Level 1)</option>
+                                        <option value="2">Atypical Angina (Level 2)</option>
+                                        <option value="3">Non-Anginal Pain (Level 3)</option>
+                                        <option value="4" selected>Asymptomatic / Silent (Level 4)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-trestbps" class="form-label">Resting Blood Pressure (mm Hg)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-gauge"></i></span>
+                                    <input type="number" id="input-trestbps" min="60" max="250" value="120" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-chol" class="form-label">Serum Cholesterol (mg/dl)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-droplet"></i></span>
+                                    <input type="number" id="input-chol" min="80" max="600" value="190" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-fbs" class="form-label">
+                                    Fasting Blood Sugar > 120 mg/dl
+                                    <i class="fa-regular fa-circle-question tooltip-trigger" title="Fasting blood sugar level indicator. Select Yes if blood glucose is elevated."></i>
+                                </label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-candy-cane"></i></span>
+                                    <select id="input-fbs" required>
+                                        <option value="0">No (<= 120 mg/dl)</option>
+                                        <option value="1">Yes (> 120 mg/dl)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Diagnostics Section -->
+                            <div class="form-section col-span-4" style="margin-top: 15px;">
+                                <h4 class="section-title"><i class="fa-solid fa-wave-square"></i> Electrocardiogram & Stress Tests</h4>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-restecg" class="form-label">Resting ECG Results</label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-file-medical"></i></span>
+                                    <select id="input-restecg" required>
+                                        <option value="0">Normal (0)</option>
+                                        <option value="1">ST-T Wave Abnormality (1)</option>
+                                        <option value="2">Left Ventricular Hypertrophy (2)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-thalach" class="form-label">Max Heart Rate Achieved (bpm)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-heartbeat"></i></span>
+                                    <input type="number" id="input-thalach" min="50" max="230" value="172" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-exang" class="form-label">Exercise-Induced Angina</label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-person-running"></i></span>
+                                    <select id="input-exang" required>
+                                        <option value="0">No Angina</option>
+                                        <option value="1">Yes, Angina Induced</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-oldpeak" class="form-label">
+                                    ST Depression (Oldpeak)
+                                    <i class="fa-regular fa-circle-question tooltip-trigger" title="ST segment depression induced by exercise relative to rest. Larger values correlate with myocardial ischemia."></i>
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-chart-line-down"></i></span>
+                                    <input type="number" id="input-oldpeak" step="0.1" min="0.0" max="10.0" value="0.0" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-slope" class="form-label">Slope of Peak Exercise ST</label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                                    <select id="input-slope" required>
+                                        <option value="1">Upsloping (Normal/Good)</option>
+                                        <option value="2">Flat (Mild Stress)</option>
+                                        <option value="3">Downsloping (Severe Stress)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="input-ca" class="form-label">
+                                    Fluoroscopy Vessels (0 - 3)
+                                    <i class="fa-regular fa-circle-question tooltip-trigger" title="Number of major blood vessels (0-3) colored by fluoroscopy. Higher counts indicate significant calcification/blockage."></i>
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-circle-nodes"></i></span>
+                                    <input type="number" id="input-ca" min="0" max="3" value="0" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-span-4">
+                                <label for="input-thal" class="form-label">Thalassemia Status</label>
+                                <div class="input-wrapper select-wrapper">
+                                    <span class="input-prefix"><i class="fa-solid fa-dna"></i></span>
+                                    <select id="input-thal" required>
+                                        <option value="3">Normal (Normal Bloodflow)</option>
+                                        <option value="6">Fixed Defect (No Bloodflow in region)</option>
+                                        <option value="7">Reversible Defect (Temporary Bloodflow reduction)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="form-actions col-span-4">
+                                <button type="submit" class="btn btn-primary btn-block" id="btn-predict-single">
+                                    <i class="fa-solid fa-bolt"></i> Evaluate Cardiovascular Risk
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Output Panel -->
+                    <div class="card result-card" id="simulator-result-panel">
+                        <div class="result-placeholder">
+                            <i class="fa-solid fa-heart-pulse placeholder-icon animate-pulse"></i>
+                            <h4>Awaiting Clinical Metrics</h4>
+                            <p>Configure parameters and click "Evaluate Cardiovascular Risk" to run the scikit-learn model.</p>
+                        </div>
+                        
+                        <div class="result-display hidden" id="real-result-display">
+                            <div class="card-header centered">
+                                <h3 class="card-title text-center">Diagnostic Assessment</h3>
+                            </div>
+                            
+                            <!-- Gauge -->
+                            <div class="gauge-container">
+                                <div class="gauge-ring">
+                                    <svg viewBox="0 0 100 100" class="gauge-svg">
+                                        <circle cx="50" cy="50" r="45" class="gauge-bg"></circle>
+                                        <circle cx="50" cy="50" r="45" class="gauge-fill" id="result-gauge-fill"></circle>
+                                    </svg>
+                                    <div class="gauge-labels">
+                                        <span class="gauge-value" id="result-risk-value">0%</span>
+                                        <span class="gauge-text">RISK INDEX</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="verdict-banner" id="verdict-banner">
+                                <i class="fa-solid fa-circle-check" id="verdict-icon"></i>
+                                <span id="verdict-text">Normal / Low Risk</span>
+                            </div>
+
+                            <!-- Risk Factors Breakdown -->
+                            <div class="risk-breakdown">
+                                <h4>Vitals Risk Summary</h4>
+                                <ul id="risk-factor-list">
+                                    <!-- Populated in JS -->
+                                </ul>
+                            </div>
+
+                            <div class="metrics-grid">
+                                <div class="metric-box">
+                                    <span class="metric-label">Patient Age</span>
+                                    <span class="metric-val" id="result-age">35</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Serum Chol</span>
+                                    <span class="metric-val" id="result-chol">190 mg/dl</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Max Heart Rate</span>
+                                    <span class="metric-val" id="result-thalach">172 bpm</span>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-label">Vessel Count</span>
+                                    <span class="metric-val" id="result-ca">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Screener Tab -->
+            <div class="tab-content" id="tab-screener">
+                <div class="screener-layout">
+                    <!-- Drop Zone & Stats Row -->
+                    <div class="screener-top-row">
+                        <div class="card upload-card">
+                            <div class="drop-zone" id="file-drop-zone">
+                                <i class="fa-solid fa-file-medical-flag drop-icon"></i>
+                                <h3>Drag & Drop Patients File</h3>
+                                <p>or click to browse from clinical logs</p>
+                                <span class="upload-hint">Supports CSV, Excel (.xlsx, .xls), or JSON formats</span>
+                                
+                                <div class="demo-buttons-row">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-load-demo-csv">
+                                        <i class="fa-solid fa-file-csv"></i> Load Demo CSV
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-load-demo-xlsx">
+                                        <i class="fa-solid fa-file-excel"></i> Load Demo Excel
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-load-demo-json">
+                                        <i class="fa-solid fa-file-code"></i> Load Demo JSON
+                                    </button>
+                                </div>
+                                
+                                <input type="file" id="patient-file-input" class="hidden">
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="stats-grid">
+                            <div class="card stat-card">
+                                <div class="stat-icon normal-bg">
+                                    <i class="fa-solid fa-users text-primary"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Patients Screened</span>
+                                    <h2 class="stat-value" id="stat-total-count">-</h2>
+                                </div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-icon risk-bg">
+                                    <i class="fa-solid fa-heart-crack text-danger"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">High Risk Flags</span>
+                                    <h2 class="stat-value text-danger" id="stat-high-risk-count">-</h2>
+                                </div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-icon rate-bg">
+                                    <i class="fa-solid fa-percent text-warning"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">High Risk Rate</span>
+                                    <h2 class="stat-value text-warning" id="stat-risk-rate">-</h2>
+                                </div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-icon chol-bg">
+                                    <i class="fa-solid fa-droplet text-teal"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-title">Avg. High Chol</span>
+                                    <h2 class="stat-value text-teal" id="stat-avg-chol">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loader -->
+                    <div class="screener-loading hidden" id="screener-loader">
+                        <div class="loader-spinner"></div>
+                        <p>Processing health records through CardioPulse AI Engine...</p>
+                    </div>
+
+                    <!-- Analytics Dashboard -->
+                    <div class="screener-results-dashboard hidden" id="screener-dashboard-view">
+                        <div class="charts-row">
+                            <div class="card chart-card flex-1">
+                                <div class="card-header border-bottom">
+                                    <h4 class="card-title">Verdict Distribution</h4>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-verdicts"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="card chart-card flex-2">
+                                <div class="card-header border-bottom">
+                                    <h4 class="card-title">Age vs Max Heart Rate (Risk Scatter Plot)</h4>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-scatter"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Patient Records Table -->
+                        <div class="card table-card">
+                            <div class="table-header">
+                                <h4 class="card-title">Clinical Screening Patient Logs</h4>
+                                <div class="table-controls">
+                                    <div class="search-box">
+                                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                        <input type="text" id="table-search" placeholder="Search patient names...">
+                                    </div>
+                                    <div class="filter-buttons">
+                                        <button class="btn btn-filter active" data-filter="all">All</button>
+                                        <button class="btn btn-filter text-danger" data-filter="highrisk">High Risk Only</button>
+                                        <button class="btn btn-filter text-emerald" data-filter="lowrisk">Low Risk Only</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Row #</th>
+                                            <th>Patient Name</th>
+                                            <th>Age</th>
+                                            <th>Serum Chol</th>
+                                            <th>Max Heart Rate</th>
+                                            <th>Heart Disease Risk</th>
+                                            <th>Verdict</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-body">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="table-pagination">
+                                <span class="pagination-info" id="pagination-text">Showing 0 of 0 patient logs</span>
+                                <div class="pagination-buttons">
+                                    <button class="btn btn-icon" id="prev-page"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <button class="btn btn-icon" id="next-page"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Insights Tab -->
+            <div class="tab-content" id="tab-insights">
+                <div class="insights-layout">
+                    <div class="card info-hero-card">
+                        <div class="insights-hero-content">
+                            <i class="fa-solid fa-brain hero-brain-icon animate-pulse"></i>
+                            <div>
+                                <h3>Random Forest Clinical Classifier</h3>
+                                <p>Understanding how the scikit-learn ensemble algorithm integrates clinical metrics to assess heart disease probabilities.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insights-grid">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Cleveland Dataset Feature Reference</h4>
+                            </div>
+                            <div class="insights-content">
+                                <ul class="feature-info-list">
+                                    <li>
+                                        <strong>age</strong>: Age in years. Risk factors increase with age, particularly in men over 45 and women over 55.
+                                    </li>
+                                    <li>
+                                        <strong>sex</strong>: Biological sex. 1 = Male; 0 = Female. Males typically present with higher rates of early onset coronary artery disease.
+                                    </li>
+                                    <li>
+                                        <strong>cp (Chest Pain Type)</strong>:
+                                        <ul>
+                                            <li>1: Typical Angina (exertional pain relieved by rest)</li>
+                                            <li>2: Atypical Angina (sharp, fleeting, non-exertional chest discomfort)</li>
+                                            <li>3: Non-Anginal Pain (sharp, muscular or pulmonary pressure)</li>
+                                            <li>4: Asymptomatic (silent ischemia; correlates strongly with delayed diagnosis)</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <strong>trestbps</strong>: Resting blood pressure in mm Hg. Hypertension (>140) strains coronary arteries.
+                                    </li>
+                                    <li>
+                                        <strong>chol</strong>: Serum cholesterol in mg/dl. High cholesterol (>240) leads to plaque buildup in arteries.
+                                    </li>
+                                    <li>
+                                        <strong>fbs</strong>: Fasting blood sugar > 120 mg/dl. High glucose indicates diabetes mellitus, a leading driver of microvascular coronary damage.
+                                    </li>
+                                    <li>
+                                        <strong>restecg</strong>: Resting ECG results. Left Ventricular Hypertrophy (2) suggests thick heart walls due to high workload.
+                                    </li>
+                                    <li>
+                                        <strong>thalach</strong>: Maximum heart rate achieved during peak exercise stress. Higher thalach indicates robust cardiovascular reserve.
+                                    </li>
+                                    <li>
+                                        <strong>exang</strong>: Exercise-induced angina. Yes (1) indicates that cardiac demand exceeds coronary blood supply.
+                                    </li>
+                                    <li>
+                                        <strong>oldpeak</strong>: ST depression induced by exercise relative to rest. Larger ST depression reflects cardiac oxygen starvation.
+                                    </li>
+                                    <li>
+                                        <strong>slope</strong>: Slope of peak exercise ST segment. Upsloping (1) is normal; Flat (2) or Downsloping (3) suggests ischemia.
+                                    </li>
+                                    <li>
+                                        <strong>ca</strong>: Number of major blood vessels (0-3) visible under fluoroscopy. More visible vessels indicate heavier calcification.
+                                    </li>
+                                    <li>
+                                        <strong>thal</strong>: Thalassemia status. Reversible defect (7) represents ischemia during stress.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Ensemble Voting & Calibration</h4>
+                            </div>
+                            <div class="insights-content">
+                                <p>The scikit-learn **Random Forest Classifier** is composed of multiple independent Decision Tree estimators trained with bagging (bootstrap aggregating).</p>
+                                <p>Each tree analyzes random partitions of scaled patients features. In unpickling the model, we found it expects inputs scaled relative to the UCI Cleveland dataset's means and standard deviations:</p>
+                                <div class="math-formula">
+                                    <code>Scaled Value = (Raw Input - Feature Mean) / Feature Std</code>
+                                </div>
+                                <p>After scaling, each decision tree casts a vote: Class 0 (Heart Disease Present) or Class 1 (No Heart Disease). The average of these decisions determines the overall risk probability score.</p>
+                                <div class="warning-alert" style="margin-top: 20px;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>Disclaimer: This web tool is for educational and model demo purposes only. Diagnostic outcomes should be validated by clinical professionals.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="notification-container" id="notification-area"></div>
+
+    <!-- Load Chart.js and Javascript Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

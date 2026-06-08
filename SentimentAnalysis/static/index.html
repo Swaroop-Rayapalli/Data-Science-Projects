@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentiMind - Interactive Sentiment Analytics Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-brain-circuit text-gradient"></i>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">Senti<span class="text-primary">Mind</span></span>
+                    <span class="logo-subtitle">AI Classifier</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="single-analysis-tab">
+                    <i class="fa-solid fa-message-captions"></i>
+                    <span>Single Predict</span>
+                </button>
+                <button class="nav-btn" data-tab="batch-analysis-tab">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Batch Predict</span>
+                </button>
+                <button class="nav-btn" data-tab="model-insights-tab">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Model Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="model-status-card">
+                    <div class="status-indicator">
+                        <span class="pulse-dot"></span>
+                        <span class="status-text">Model Active</span>
+                    </div>
+                    <div class="model-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Type:</span>
+                            <span class="meta-val" id="sb-model-type">MultinomialNB</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Vocab:</span>
+                            <span class="meta-val" id="sb-vocab-size">100,880 words</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="credit-text">
+                    SentiMind Dashboard v1.0
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <header class="top-bar">
+                <div class="page-info">
+                    <h1 class="page-title" id="page-title">Sentiment Predictor</h1>
+                    <p class="page-desc" id="page-desc">Enter raw text to see real-time classification and word importance mapping.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle illumination theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Tab Contents Container -->
+            <div class="content-wrapper">
+                
+                <!-- TAB 1: SINGLE ANALYSIS -->
+                <section class="tab-content active" id="single-analysis-tab">
+                    <div class="grid-2col">
+                        <!-- Left Side: Input Panel -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-keyboard text-gradient"></i> Input Text</h3>
+                                <div class="char-counter"><span id="char-count">0</span> / 1000</div>
+                            </div>
+                            <div class="card-body">
+                                <textarea id="text-input" placeholder="Type or paste a sentence, movie review, or feedback here..." maxlength="1000"></textarea>
+                                
+                                <div class="quick-examples">
+                                    <span class="example-label">Try example:</span>
+                                    <button class="example-chip positive" data-text="This movie is absolutely spectacular! The acting was superb and the visuals were breath-taking. Best film of the year.">Positive Review</button>
+                                    <button class="example-chip negative" data-text="What a complete waste of time. The script was terrible, characters were boring, and the direction was awful. Do not watch.">Negative Review</button>
+                                    <button class="example-chip neutral" data-text="The film had some decent action sequences and the soundtrack was fine, but the plot was predictable. Average overall.">Mixed Review</button>
+                                </div>
+
+                                <button class="btn btn-primary btn-block" id="analyze-btn">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Analyze Sentiment</span>
+                                    <span class="spinner" id="analyze-spinner" style="display:none;"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Real-time Analysis Results -->
+                        <div class="card glass-card result-panel-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-square-poll-vertical text-gradient"></i> Sentiment Diagnosis</h3>
+                            </div>
+                            <div class="card-body results-placeholder" id="results-placeholder">
+                                <div class="placeholder-content">
+                                    <i class="fa-solid fa-wand-magic-sparkles placeholder-icon animate-pulse"></i>
+                                    <h4>Awaiting Input</h4>
+                                    <p>Enter text and click 'Analyze Sentiment' to view detailed predictions and explainable AI word mappings.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body results-container" id="results-container" style="display: none;">
+                                <div class="sentiment-badge-row">
+                                    <div class="sentiment-label-badge" id="sentiment-badge">
+                                        <i id="sentiment-icon" class="fa-solid fa-smile"></i>
+                                        <span id="sentiment-text">POSITIVE</span>
+                                    </div>
+                                    <div class="confidence-container">
+                                        <span class="conf-title">Confidence</span>
+                                        <span class="conf-value" id="confidence-percentage">98.5%</span>
+                                    </div>
+                                </div>
+
+                                <!-- Probability Bars -->
+                                <div class="prob-bars-container">
+                                    <div class="prob-bar-row">
+                                        <div class="prob-label">
+                                            <span>Positive Sentiment</span>
+                                            <span id="prob-pos-val">98.5%</span>
+                                        </div>
+                                        <div class="prob-track">
+                                            <div class="prob-fill positive" id="prob-pos-bar" style="width: 98.5%;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-row">
+                                        <div class="prob-label">
+                                            <span>Negative Sentiment</span>
+                                            <span id="prob-neg-val">1.5%</span>
+                                        </div>
+                                        <div class="prob-track">
+                                            <div class="prob-fill negative" id="prob-neg-bar" style="width: 1.5%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="divider"></div>
+
+                                <!-- Explainable AI Word Mapping -->
+                                <div class="explainable-section">
+                                    <h4 class="section-subtitle">
+                                        <i class="fa-solid fa-magnifying-glass-chart"></i> Word Impact Mapping
+                                        <span class="tooltip-info" title="Highlights words that heavily influenced the model. Green = Positive influence, Red = Negative influence. Darker colors mean stronger impact.">
+                                            <i class="fa-solid fa-circle-info"></i>
+                                        </span>
+                                    </h4>
+                                    <div class="explained-text-box" id="highlighted-text">
+                                        <!-- Highlighted HTML injected here -->
+                                    </div>
+                                    
+                                    <div class="weight-legend">
+                                        <span class="legend-item"><span class="legend-color neg-strong"></span>Strong Neg</span>
+                                        <span class="legend-item"><span class="legend-color neg-weak"></span>Weak Neg</span>
+                                        <span class="legend-item"><span class="legend-color neutral"></span>Neutral</span>
+                                        <span class="legend-item"><span class="legend-color pos-weak"></span>Weak Pos</span>
+                                        <span class="legend-item"><span class="legend-color pos-strong"></span>Strong Pos</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lower Row: Recent Analyses History -->
+                    <div class="card glass-card history-section-card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left text-gradient"></i> Analysis History</h3>
+                            <button class="btn-clear-history" id="clear-history-btn">
+                                <i class="fa-solid fa-trash-can"></i> Clear
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="history-list" id="history-list">
+                                <div class="no-history-text">No previous analyses in this session. Your results will appear here.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: BATCH ANALYSIS -->
+                <section class="tab-content" id="batch-analysis-tab">
+                    <div class="grid-layout-batch">
+                        <!-- Batch Upload Area -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-cloud-arrow-up text-gradient"></i> Upload Dataset</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="dropzone" id="dropzone">
+                                    <i class="fa-solid fa-file-excel dropzone-icon"></i>
+                                    <h3>Drag & Drop file here</h3>
+                                    <p>Supports .CSV (with column 'text') or .TXT (one sentence per line)</p>
+                                    <span class="btn btn-secondary">Choose File</span>
+                                    <input type="file" id="file-input" accept=".csv,.txt" style="display: none;">
+                                </div>
+                                <div class="file-info-container" id="file-info-container" style="display: none;">
+                                    <div class="file-info-header">
+                                        <i class="fa-solid fa-file-lines text-primary"></i>
+                                        <span id="selected-file-name" class="file-name">filename.csv</span>
+                                        <button class="btn-remove-file" id="remove-file-btn"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <button class="btn btn-primary btn-block" id="process-batch-btn">
+                                        <i class="fa-solid fa-circle-play"></i> Process File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics Dashboard Cards -->
+                        <div class="batch-metrics-grid">
+                            <div class="metric-card glass-card">
+                                <div class="metric-icon pos">
+                                    <i class="fa-solid fa-face-smile"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Positive Records</span>
+                                    <h2 class="metric-value" id="batch-metric-pos">0</h2>
+                                    <span class="metric-pct" id="batch-metric-pos-pct">0% of total</span>
+                                </div>
+                            </div>
+                            <div class="metric-card glass-card">
+                                <div class="metric-icon neg">
+                                    <i class="fa-solid fa-face-frown"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Negative Records</span>
+                                    <h2 class="metric-value" id="batch-metric-neg">0</h2>
+                                    <span class="metric-pct" id="batch-metric-neg-pct">0% of total</span>
+                                </div>
+                            </div>
+                            <div class="metric-card glass-card">
+                                <div class="metric-icon stats">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <span class="metric-label">Average Confidence</span>
+                                    <h2 class="metric-value" id="batch-metric-conf">0.0%</h2>
+                                    <span class="metric-pct" id="batch-metric-total">0 entries analyzed</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Section -->
+                        <div class="card glass-card chart-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-chart-pie text-gradient"></i> Sentiment Distribution</h3>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart-container-inner">
+                                    <canvas id="sentiment-doughnut-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Table Section -->
+                        <div class="card glass-card table-card full-width-card">
+                            <div class="card-header flex-header">
+                                <h3 class="card-title"><i class="fa-solid fa-table text-gradient"></i> Detailed Predictions</h3>
+                                <button class="btn btn-secondary btn-sm" id="download-results-btn" disabled>
+                                    <i class="fa-solid fa-download"></i> Export CSV
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-scroll">
+                                    <table class="data-table" id="batch-results-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 80px;">ID</th>
+                                                <th>Text Snippet</th>
+                                                <th style="width: 140px;">Sentiment</th>
+                                                <th style="width: 120px;">Confidence</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="4" class="table-placeholder">
+                                                    Upload and process a file to see predictions.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: MODEL INSIGHTS -->
+                <section class="tab-content" id="model-insights-tab">
+                    <!-- Top stats grid -->
+                    <div class="grid-2col">
+                        <!-- Model Metadata Card -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-circle-info text-gradient"></i> Model Specifications</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="specs-grid">
+                                    <div class="spec-tile">
+                                        <span class="spec-label">Algorithm</span>
+                                        <span class="spec-value" id="insight-model-type">Multinomial Naive Bayes</span>
+                                    </div>
+                                    <div class="spec-tile">
+                                        <span class="spec-label">Feature Extractor</span>
+                                        <span class="spec-value" id="insight-vectorizer-type">CountVectorizer</span>
+                                    </div>
+                                    <div class="spec-tile">
+                                        <span class="spec-label">Vocabulary Size</span>
+                                        <span class="spec-value" id="insight-vocab-size">100,880 terms</span>
+                                    </div>
+                                    <div class="spec-tile">
+                                        <span class="spec-label">Target Classes</span>
+                                        <span class="spec-value">Negative (0), Positive (1)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vocabulary Word Search -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-magnifying-glass text-gradient"></i> Vocabulary Search</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="section-desc">Search for any term to check if it's in the model's vocabulary and determine its classification weight.</p>
+                                <div class="search-input-group">
+                                    <input type="text" id="vocab-search-input" placeholder="Type a word (e.g. delicious, terrible)...">
+                                    <button class="btn btn-primary" id="vocab-search-btn">Search</button>
+                                </div>
+                                <div class="search-result-box" id="vocab-search-result" style="display: none;">
+                                    <!-- Search results injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vocabulary Word Lists -->
+                    <div class="grid-2col mt-card">
+                        <!-- Top Positive Words -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title text-success"><i class="fa-solid fa-arrow-trend-up"></i> Strongest Positive Signals</h3>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="words-list-container" id="top-positive-list">
+                                    <!-- Injected by JS -->
+                                    <div class="loading-words-placeholder">Loading top signals...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top Negative Words -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title text-danger"><i class="fa-solid fa-arrow-trend-down"></i> Strongest Negative Signals</h3>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="words-list-container" id="top-negative-list">
+                                    <!-- Injected by JS -->
+                                    <div class="loading-words-placeholder">Loading top signals...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

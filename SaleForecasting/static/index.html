@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelixSales - AI Sale Forecasting Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-chart-line logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>HelixSales</h1>
+                    <span>AI FORECAST ENGINE</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="overview">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Overview</span>
+                </button>
+                <button class="menu-item" data-tab="forecaster">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Forecaster</span>
+                </button>
+                <button class="menu-item" data-tab="simulator">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>What-If Simulator</span>
+                </button>
+                <button class="menu-item" data-tab="insights">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Model Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator online"></div>
+                <div class="status-info">
+                    <p>Prophet Engine</p>
+                    <span id="model-status-text">Active (2015-2018)</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h2 id="page-title">Sales Overview</h2>
+                    <p id="page-subtitle">Analyze historical retail trends, transaction averages, and revenue statistics.</p>
+                </div>
+            </header>
+
+            <!-- 1. OVERVIEW TAB -->
+            <div class="tab-content active" id="tab-overview">
+                <!-- Overview Stats Grid -->
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon sales-bg">
+                            <i class="fa-solid fa-indian-rupee-sign text-emerald"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Total Revenue</span>
+                            <h2 class="stat-value" id="overview-total-sales">-</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <div class="stat-icon orders-bg">
+                            <i class="fa-solid fa-receipt text-indigo"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Total Transactions</span>
+                            <h2 class="stat-value" id="overview-total-orders">-</h2>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon avg-order-bg">
+                            <i class="fa-solid fa-tags text-violet"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Avg. Ticket Size</span>
+                            <h2 class="stat-value" id="overview-avg-order">-</h2>
+                        </div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-icon daily-sales-bg">
+                            <i class="fa-solid fa-calendar-day text-warning"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-title">Avg. Daily Sales</span>
+                            <h2 class="stat-value" id="overview-avg-daily">-</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Chart and Busiest Days Table -->
+                <div class="overview-layout">
+                    <div class="card chart-card flex-2">
+                        <div class="card-header">
+                            <h3 class="card-title">Historical Sales Trend</h3>
+                            <div class="granularity-toggle">
+                                <button class="btn btn-toggle active" data-granularity="monthly">Monthly</button>
+                                <button class="btn btn-toggle" data-granularity="weekly">Weekly</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-history"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card table-card flex-1">
+                        <div class="card-header">
+                            <h3 class="card-title">Peak Sales Dates</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Revenue</th>
+                                        <th>Orders</th>
+                                        <th>Avg Order</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="peak-dates-body">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. FORECASTER TAB -->
+            <div class="tab-content" id="tab-forecaster">
+                <div class="forecaster-layout">
+                    <!-- Controls Card -->
+                    <div class="card control-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Forecast Controls</h3>
+                            <p class="card-desc">Configure prediction timeline and aggregation options.</p>
+                        </div>
+                        <form id="forecaster-form" class="form-grid">
+                            <div class="form-group">
+                                <label for="forecast-horizon" class="form-label">Timeline Horizon</label>
+                                <select id="forecast-horizon" class="form-select">
+                                    <option value="30">30 Days (Short-term)</option>
+                                    <option value="90" selected>90 Days (Quarterly)</option>
+                                    <option value="180">180 Days (Bi-Annual)</option>
+                                    <option value="365">365 Days (Full-year)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="forecast-granularity" class="form-label">Visual Granularity</label>
+                                <select id="forecast-granularity" class="form-select">
+                                    <option value="daily">Daily Detail</option>
+                                    <option value="weekly" selected>Weekly Aggregates</option>
+                                    <option value="monthly">Monthly Overview</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block" id="btn-run-forecast">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Forecast
+                            </button>
+                        </form>
+
+                        <div class="forecast-highlights hidden" id="forecast-highlights-box">
+                            <h4>Forecast Highlights</h4>
+                            <div class="highlight-item">
+                                <span class="highlight-label">Expected Net Sales:</span>
+                                <span class="highlight-val text-emerald" id="fc-highlight-sales">-</span>
+                            </div>
+                            <div class="highlight-item">
+                                <span class="highlight-label">Expected Transactions:</span>
+                                <span class="highlight-val text-indigo" id="fc-highlight-orders">-</span>
+                            </div>
+                            <div class="highlight-item">
+                                <span class="highlight-label">Avg. Order Value:</span>
+                                <span class="highlight-val text-violet" id="fc-highlight-avg-ticket">-</span>
+                            </div>
+                            <div class="highlight-item" id="fc-growth-container">
+                                <span class="highlight-label">Trend Change:</span>
+                                <span class="highlight-val" id="fc-highlight-growth">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Forecast Visualization Panel -->
+                    <div class="card chart-card flex-2">
+                        <div class="card-header">
+                            <h3 class="card-title">AI Predictive Trajectory</h3>
+                            <p class="card-desc">Shaded regions denote the model's 80% confidence interval.</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div class="chart-loader" id="forecast-chart-loader">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Generating Forecast Data...</p>
+                            </div>
+                            <canvas id="chart-forecast" class="hidden"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. WHAT-IF SIMULATOR TAB -->
+            <div class="tab-content" id="tab-simulator">
+                <div class="simulator-layout">
+                    <!-- Config Card -->
+                    <div class="card config-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Simulation Scenario</h3>
+                            <p class="card-desc">Tweak volume and pricing variables to project future sales.</p>
+                        </div>
+                        
+                        <form id="simulator-form" class="form-grid">
+                            <div class="form-group col-span-2">
+                                <label for="sim-start-date" class="form-label">Start Date</label>
+                                <input type="date" id="sim-start-date" class="form-input" value="2018-12-31" min="2018-12-31" max="2020-12-31" required>
+                            </div>
+
+                            <div class="form-group col-span-2">
+                                <label for="sim-end-date" class="form-label">End Date</label>
+                                <input type="date" id="sim-end-date" class="form-input" value="2019-03-31" min="2018-12-31" max="2020-12-31" required>
+                            </div>
+
+                            <div class="form-group col-span-4">
+                                <label for="sim-value-boost" class="form-label">
+                                    Valuation Modifier / Boost: <span class="slider-hint" id="val-boost-hint">+0%</span>
+                                </label>
+                                <input type="range" id="sim-value-boost" class="form-slider" min="-50" max="150" step="5" value="0">
+                                <span class="slider-range-desc">Models product price changes or discount rates (-50% to +150%).</span>
+                            </div>
+
+                            <div class="form-group col-span-4">
+                                <label class="form-label">Volume Constraints</label>
+                                <div class="toggle-switch-wrapper">
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="sim-override-orders-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span class="toggle-text">Override Daily Order Counts</span>
+                                </div>
+                                <div class="input-sub-panel hidden" id="sim-orders-input-panel">
+                                    <label for="sim-custom-orders" class="form-label">Fixed Daily Order Volume</label>
+                                    <input type="number" id="sim-custom-orders" class="form-input" min="1" max="100" value="8">
+                                    <span class="field-desc">Forces all days to have a fixed number of orders.</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block col-span-4" id="btn-run-simulation">
+                                <i class="fa-solid fa-play"></i> Run Scenario Simulation
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Simulator Output Card -->
+                    <div class="card result-card" id="simulator-result-panel">
+                        <!-- Placeholder -->
+                        <div class="result-placeholder" id="sim-placeholder">
+                            <i class="fa-solid fa-sliders placeholder-icon"></i>
+                            <h4>Simulation Workspace</h4>
+                            <p>Configure volume and price variables and click "Run Scenario Simulation" to view analysis.</p>
+                        </div>
+                        
+                        <!-- Real display -->
+                        <div class="result-display hidden" id="sim-results-display">
+                            <div class="card-header centered">
+                                <h3 class="card-title text-center">Simulation Projections</h3>
+                            </div>
+                            
+                            <div class="sim-stats-grid">
+                                <div class="sim-stat-box">
+                                    <span class="sim-label">Projected Sales</span>
+                                    <span class="sim-val text-emerald" id="sim-total-sales">₹0.00</span>
+                                </div>
+                                <div class="sim-stat-box">
+                                    <span class="sim-label">Projected Transactions</span>
+                                    <span class="sim-val text-indigo" id="sim-total-orders">0</span>
+                                </div>
+                                <div class="sim-stat-box">
+                                    <span class="sim-label">Average Order Size</span>
+                                    <span class="sim-val text-violet" id="sim-avg-ticket">₹0.00</span>
+                                </div>
+                                <div class="sim-stat-box">
+                                    <span class="sim-label">Simulation Days</span>
+                                    <span class="sim-val text-warning" id="sim-span-days">0 days</span>
+                                </div>
+                            </div>
+
+                            <div class="chart-wrapper mt-4">
+                                <canvas id="chart-simulation"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. MODEL INSIGHTS TAB -->
+            <div class="tab-content" id="tab-insights">
+                <!-- Hero explanation card -->
+                <div class="card info-hero-card">
+                    <div class="insights-hero-content">
+                        <i class="fa-solid fa-brain hero-brain-icon animate-pulse"></i>
+                        <div>
+                            <h3>Prophet Forecasting Decomposition</h3>
+                            <p>Prophet functions as an additive regression model: <code>y(t) = g(t) + s(t) + h(t) + ε_t</code>. Here, we decompose the components to analyze linear trends, weekly variations, and yearly cyclical sales patterns.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insights-layout">
+                    <!-- Trend component chart -->
+                    <div class="card insight-chart-card">
+                        <div class="card-header">
+                            <h4 class="card-title">Multi-Year Trend component <code>g(t)</code></h4>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-insight-trend"></canvas>
+                        </div>
+                        <div class="insight-desc">
+                            <p>Shows the underlying long-term growth or decline of the average order ticket size. Extrapolates linearly beyond history bounds.</p>
+                        </div>
+                    </div>
+
+                    <!-- Weekly seasonality component chart -->
+                    <div class="card insight-chart-card">
+                        <div class="card-header">
+                            <h4 class="card-title">Weekly Seasonality component <code>s(t)</code></h4>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-insight-weekly"></canvas>
+                        </div>
+                        <div class="insight-desc">
+                            <p>Illustrates weekly shopping cycles. Points above zero indicate days where average ticket size is higher than the weekly average.</p>
+                        </div>
+                    </div>
+
+                    <!-- Yearly seasonality component chart -->
+                    <div class="card insight-chart-card">
+                        <div class="card-header">
+                            <h4 class="card-title">Yearly Seasonality component <code>s(t)</code></h4>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-insight-yearly"></canvas>
+                        </div>
+                        <div class="insight-desc">
+                            <p>Highlights monthly cyclicality and holiday shopping effects. Peaks signify seasons with consistently larger basket values.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert / Toast Container -->
+    <div class="notification-container" id="notification-area"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

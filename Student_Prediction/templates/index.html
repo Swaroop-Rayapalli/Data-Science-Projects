@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- External JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="header-section">
+            <h1>Student Performance Predictor</h1>
+            <p>Adjust inputs in real-time to forecast the student's Academic Performance Index</p>
+        </div>
+
+        <!-- Form Inputs Section -->
+        <div class="form-section">
+            
+            <!-- Hours Studied -->
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="hours">
+                        📖 Hours Studied
+                    </label>
+                    <span id="hours-val" class="input-val-badge">5.0 hrs</span>
+                </div>
+                <div class="range-slider-wrapper">
+                    <input type="range" id="hours" min="1.0" max="9.0" step="0.1" value="5.0">
+                </div>
+            </div>
+
+            <!-- Previous Scores -->
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="previous_scores">
+                        📊 Previous Exam Score
+                    </label>
+                    <span id="previous_scores-val" class="input-val-badge">70%</span>
+                </div>
+                <div class="range-slider-wrapper">
+                    <input type="range" id="previous_scores" min="40" max="100" step="1" value="70">
+                </div>
+            </div>
+
+            <!-- Sleep Hours -->
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="sleep_hours">
+                        😴 Sleep Hours
+                    </label>
+                    <span id="sleep_hours-val" class="input-val-badge">7.0 hrs</span>
+                </div>
+                <div class="range-slider-wrapper">
+                    <input type="range" id="sleep_hours" min="4.0" max="9.0" step="0.1" value="7.0">
+                </div>
+            </div>
+
+            <!-- Sample Question Papers Practiced -->
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="sample_papers">
+                        📝 Sample Papers Practiced
+                    </label>
+                    <span id="sample_papers-val" class="input-val-badge">4 papers</span>
+                </div>
+                <div class="range-slider-wrapper">
+                    <input type="range" id="sample_papers" min="0" max="9" step="1" value="4">
+                </div>
+            </div>
+
+            <!-- Extracurricular Activities -->
+            <div class="toggle-container">
+                <div>
+                    <label class="input-label" for="extracurricular">
+                        🏆 Extracurricular Activities
+                    </label>
+                    <span class="switch-label-desc">Does the student participate in sports/arts?</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="extracurricular">
+                    <span class="slider-switch"></span>
+                </label>
+            </div>
+
+        </div>
+
+        <!-- Visual Analytics & Results Section -->
+        <div class="results-section" id="results-panel">
+            
+            <div class="gauge-container">
+                <svg class="gauge-svg" viewBox="0 0 200 200">
+                    <!-- Gauge Background -->
+                    <circle class="gauge-bg" cx="100" cy="100" r="90" />
+                    <!-- Gauge Fill -->
+                    <circle class="gauge-fill" id="gauge-fill" cx="100" cy="100" r="90" />
+                    <!-- Gradients definition -->
+                    <defs>
+                        <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6366f1" />
+                            <stop offset="100%" stop-color="#10b981" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="gauge-center-text">
+                    <span class="gauge-score" id="result-score">55.0</span>
+                    <span class="gauge-label">Index</span>
+                </div>
+            </div>
+
+            <div id="result-badge" class="badge badge-above-average">Above Average</div>
+
+            <!-- Impact Breakdown -->
+            <div class="impact-list">
+                <div class="impact-item">
+                    <span class="impact-name">Study Impact</span>
+                    <div class="impact-bar-bg"><div class="impact-bar-fill" id="impact-study"></div></div>
+                    <span class="impact-weight" id="weight-study">+14.2</span>
+                </div>
+                <div class="impact-item">
+                    <span class="impact-name">Previous Score Impact</span>
+                    <div class="impact-bar-bg"><div class="impact-bar-fill" id="impact-scores"></div></div>
+                    <span class="impact-weight" id="weight-scores">+71.4</span>
+                </div>
+            </div>
+
+            <!-- Insights / Tips -->
+            <div class="tips-container">
+                <div class="tips-title">💡 Academic Insight</div>
+                <p class="tips-text" id="insight-text">Loading insights...</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Student Performance Predictor &copy; 2026 | Built with Flask &amp; Scikit-Learn
+    </div>
+
+</body>
+</html>
