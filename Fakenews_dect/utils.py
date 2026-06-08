@@ -1,7 +1,6 @@
 import pickle
 import re
 import requests
-import streamlit as st
 from bs4 import BeautifulSoup
 import warnings
 
@@ -9,7 +8,6 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Load the model and vectorizer
-@st.cache_resource
 def load_assets():
     try:
         with open('model.pkl', 'rb') as f:
@@ -21,7 +19,6 @@ def load_assets():
         return None, None, str(e)
 
 # Function to get model features for global insights
-@st.cache_resource
 def get_model_features(model_path, vec_path):
     try:
         with open(model_path, 'rb') as f:

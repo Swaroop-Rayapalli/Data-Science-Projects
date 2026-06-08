@@ -1,6 +1,5 @@
-streamlit
+Flask
 pandas
-altair
 requests
 beautifulsoup4
 scikit-learn
